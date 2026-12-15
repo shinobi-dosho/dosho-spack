@@ -1,8 +1,8 @@
 # dosho-spack
 
-[Spack](https://spack.io) recipes for radio astronomy tools in
-[dosho](https://github.com/shinobi-dosho/dosho) that do not have one elsewhere.
-Use them on systems where the tools cannot run in containers.
+[Spack](https://spack.io) recipes for the radio astronomy tools in
+[dosho](https://github.com/shinobi-dosho/dosho). Use them to install the tools on
+systems where they cannot run in containers, such as many clusters.
 
 | Tool | Package | Version |
 |---|---|---|
@@ -11,57 +11,51 @@ Use them on systems where the tools cannot run in containers.
 | MSUtils | `py-msutils` | 3.1.0 |
 | aimfast | `py-aimfast` | 1.4.0 |
 
-The other packages here are dependencies of these four.
-
-WSClean and casacore are not here: they are in
-[ska-sdp-spack](https://gitlab.com/ska-telescope/sdp/ska-sdp-spack), which these
-recipes need.
+The other packages here are what these tools need, if Spack does not have it, or has only
+a version that is too old or does not work. An example is python-casacore
+(`py-casacore`).
 
 ## Use
 
-You need Spack 1.2 or newer. Add these repositories to the Spack configuration of
-your site:
+You need Spack 1.2 or newer. Add this to `repos.yaml` in your Spack configuration:
 
 ```yaml
 repos:
   dosho:
     git: https://github.com/shinobi-dosho/dosho-spack.git
-  ska-sdp-spack: /path/to/ska-sdp-spack
   builtin:
-    tag: v2026.10.0
-packages:
-  all:
-    require: target=x86_64_v3
-  python:
-    require: "@3.11"
+    tag: v2026.10.1
 ```
 
-Make one environment for each tool. They do not fit together in one: QuartiCal
-needs dask 2024 and MSUtils needs Zarr 3, for example. `dosho spack build` does
-this for you.
+`builtin` is Spack's own repository, at the release that these recipes are tested with.
+Keep `dosho` before it: Spack takes a package from the first repository that has it. If
+you also use a repository of your site, put it first to prefer its packages.
 
-### Use packages that the SKA cluster already has
+Then make one environment for each tool:
 
-Most of what these tools need is in the ska-sdp-spack environment already. Add its
-build cache, and tell Spack to use the packages in its lock file:
-
-```yaml
-mirrors:
-  ska:
-    url: oci://registry.gitlab.com/ska-telescope/sdp/ska-sdp-spack/spack-buildcache
-    signed: false
-concretizer:
-  compiler_mixing: false
-  reuse:
-    roots: true
-    from:
-    - type: local
-    - type: environment
-      path: /path/to/ska-sdp-spack/env/aws/rhel9
+```bash
+spack env create --dir quartical
+spack -e ./quartical add py-quartical
+spack -e ./quartical install
 ```
 
-This is for RHEL 9 with its own GCC 11.5, where it is tested. The packages in the
-cache are not signed, so anyone who can write to it can change what you run.
+The tools do not fit together in one environment: QuartiCal needs dask 2024 and MSUtils
+needs dask 2026, for example. `dosho spack build` makes the environments for you.
+
+Some features are optional. `spack info py-breizorro` shows them, and for example
+`py-breizorro+catalog+gui` turns them on.
+
+### Measures data
+
+casacore needs tables with the orientation of the Earth and the leap seconds. The recipes
+install them (`casacore-data`), and the version is their date. If they are more than 180
+days old, casacore warns in each run. Until there is a newer version here, you can unpack
+[ASTRON's latest tables](https://iers.astron.nl/WSRT_Measures.ztar) yourself, and put
+their location in `~/.casarc`:
+
+```
+measures.directory: /path/to/tables
+```
 
 ## What is different from the original packages
 
@@ -71,19 +65,24 @@ cache are not signed, so anyone who can write to it can change what you run.
   0.2.8 when that is released.
 - **Tigger** comes without MeqTrees, and without the `tigger-convert` command, which
   needs MeqTrees. Nothing else here uses either.
-- **aimfast** comes without the source finders PyBDSF and Aegean.
-- **MSUtils** comes without the extras `exact-native` and `reconstruction`. They need
-  a version of arcae that ska-sdp-spack does not have.
+- **aimfast** comes without the source finders PyBDSF and Aegean, which have no recipes
+  yet.
 
 Each recipe says why it leaves something out.
 
-## Change a recipe
+## Contributing
 
-Use the source archive on PyPI, and the checksum that PyPI gives for it. Build the
-tool and run it before you commit: Spack does not check that a Python package has
-all it needs.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to change a recipe and test it.
+
+## Academic attribution
+
+Please acknowledge this project and its contributors when using the work
+in research, and cite the associated publications and software release
+where applicable. This is a scholarly request, not an additional licence
+condition.
+Citation information can be found in [CITATION.cff](CITATION.cff).
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE). The tools have their own licenses, which
-each recipe states.
+Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE). The tools have their
+own licenses, which each recipe states.

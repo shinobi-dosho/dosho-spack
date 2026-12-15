@@ -1,0 +1,61 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      # --locked: use the versions in uv.lock, and fail if it does not match
+      # pyproject.toml.
+      - name: Lint (ruff)
+        run: uv run --locked --group ruff ruff check .
+
+      - name: Check formatting (ruff)
+        run: uv run --locked --group ruff ruff format --check --diff .
+
+  # Spack has a fixed version here, and its packages one in the README, so that a
+  # change there cannot break an unchanged recipe.
+  recipes:
+    name: Recipes
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: true
+
+      - name: Install Spack
+        run: |
+          git clone --quiet --depth 1 --branch v1.2.2 \
+            https://github.com/spack/spack.git .work-cache/spack
+          echo "$PWD/.work-cache/spack/bin" >> "$GITHUB_PATH"
+
+      # The tests skip without Spack, so check that it runs.
+      - name: Solve all tools
+        run: |
+          spack --version
+          uv run --locked --group tests pytest -v

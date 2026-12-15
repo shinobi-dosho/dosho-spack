@@ -1,0 +1,68 @@
+# This repository has no Python package. This file is here for the tools that
+# check the recipes, with the versions that `uv.lock` has.
+[project]
+name = "dosho-spack"
+version = "0.1.0b1"
+description = "Spack recipes for radio astronomy tools in dosho"
+license = "Apache-2.0"
+readme = "README.md"
+requires-python = ">=3.11,<3.14"
+
+[tool.uv]
+package = false
+
+[dependency-groups]
+ruff = [
+    "ruff>=0.12.9",
+]
+tests = [
+    "pytest>=7.1.3",
+    "pyyaml>=6",
+    {include-group = "ruff"},
+]
+dev = [
+    {include-group = "tests"},
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+# The same rules as the other shinobi-dosho projects. `select` states all of
+# them, so that a new ruff release cannot add one.
+[tool.ruff.lint]
+select = [
+    "F",     # pyflakes -- real errors: undefined names, unused imports
+    "E",     # pycodestyle errors
+    "W",     # pycodestyle warnings
+    "I",     # isort -- import sorting
+    "C4",    # comprehension rewrites
+    "DTZ",   # naive datetimes
+    "ERA",   # commented-out code
+    "EXE",   # shebang/executable-bit mismatches
+    "FA",    # missing `from __future__ import annotations`
+    "FURB",  # modernizations
+    "G",     # logging call format (no f-strings in logger.* -- lazy % args)
+    "ICN",   # conventional import aliases
+    "ISC",   # implicit string concatenation
+    "LOG",   # logging misuse
+    "PGH",   # blanket `# noqa` / `# type: ignore` without a code
+    "Q",     # quote style
+    "RSE",   # `raise X()` not `raise X`
+    "T10",   # stray debugger imports
+    "T20",   # stray `print` (output goes through click/logging)
+    "TID",   # relative-import hygiene
+    "YTT",   # sys.version misuse
+]
+
+[tool.ruff.lint.per-file-ignores]
+# Spack recipes start with `from spack.package import *`.
+"spack_repo/**/package.py" = ["F403", "F405"]
+
+[tool.ruff.lint.isort]
+# The order that Spack's own recipes have.
+known-third-party = ["spack_repo"]
+known-first-party = ["spack"]

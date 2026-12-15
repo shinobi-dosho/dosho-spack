@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it using these metadata.
+title: dosho-spack
+type: software
+authors:
+- family-names: Makhathini
+  given-names: Sphesihle
+  email: sphemakh@gmail.com
+  orcid: https://orcid.org/0000-0001-9565-9622
+abstract: Spack recipes for radio astronomy tools in dosho.
+version: 0.1.0b1
+keywords:
+- research software
+- radio astronomy
+- Spack
+license: Apache-2.0
+repository-code: https://github.com/shinobi-dosho/dosho-spack
+url: https://github.com/shinobi-dosho/dosho-spack
