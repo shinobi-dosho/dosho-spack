@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+#
+# dosho-spack pre-commit hook: ruff over staged Python files, and a check that
+# uv.lock matches pyproject.toml if either of them changed.
+#
+# Enable it once per clone with
+#
+#     git config core.hooksPath .githooks
+#
+# The hook of the starter-pack also runs pip-audit over the runtime
+# dependencies. There are none here.
+#
+# Bypass with `git commit --no-verify` when you genuinely need to.
+
+set -uo pipefail
+
+staged=$(git diff --cached --name-only --diff-filter=ACM -z | tr '\0' '\n')
+
+if ! command -v uv >/dev/null 2>&1; then
+    echo "pre-commit: 'uv' not on PATH -- skipping the checks." >&2
+    exit 0
+fi
+
+# Only files that still exist in the working tree: ruff exits non-zero on a path
+# it cannot read.
+mapfile -t py_files < <(printf '%s\n' "$staged" | grep -E '\.py$' | while read -r f; do
+    [ -n "$f" ] && [ -f "$f" ] && printf '%s\n' "$f"
+done)
+
+if [ ${#py_files[@]} -gt 0 ]; then
+    if ! uv run --quiet --group ruff ruff check "${py_files[@]}"; then
+        cat >&2 <<'MSG'
+
+pre-commit: ruff check failed.
+
+  fix:    uv run ruff check --fix <files>
+  bypass: git commit --no-verify
+
+MSG
+        exit 1
+    fi
+
+    if ! uv run --quiet --group ruff ruff format --check "${py_files[@]}"; then
+        cat >&2 <<'MSG'
+
+pre-commit: ruff format would reformat staged files.
+
+  fix:    uv run ruff format <files> && git add <files>
+  bypass: git commit --no-verify
+
+MSG
+        exit 1
+    fi
+fi
+
+printf '%s\n' "$staged" | grep -qxE 'pyproject\.toml|uv\.lock' || exit 0
+
+if ! uv lock --check --quiet 2>/dev/null; then
+    cat >&2 <<'MSG'
+
+pre-commit: uv.lock is out of date with pyproject.toml.
+
+  fix:    uv lock && git add uv.lock
+  bypass: git commit --no-verify
+
+MSG
+    exit 1
+fi
