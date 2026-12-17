@@ -8,5 +8,5 @@ to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Recipes for QuartiCal, breizorro, MSUtils and aimfast, and for what they need. They
-  use only Spack's own packages.
+- Recipes for QuartiCal, breizorro, MSUtils, aimfast and WSClean, and for what they
+  need. They use only Spack's own packages.

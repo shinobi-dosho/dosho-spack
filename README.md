@@ -10,6 +10,7 @@ systems where they cannot run in containers, such as many clusters.
 | breizorro | `py-breizorro` | 0.2.0 |
 | MSUtils | `py-msutils` | 3.1.0 |
 | aimfast | `py-aimfast` | 1.4.0 |
+| WSClean | `wsclean` | 3.6 |
 
 The other packages here are what these tools need, if Spack does not have it, or has only
 a version that is too old or does not work. An example is python-casacore
@@ -27,6 +28,9 @@ repos:
     tag: v2026.10.1
 ```
 
+Then run `spack repo update`. If you used Spack before, it otherwise keeps the old version
+of `builtin`, and some tools have no solution.
+
 `builtin` is Spack's own repository, at the release that these recipes are tested with.
 Keep `dosho` before it: Spack takes a package from the first repository that has it. If
 you also use a repository of your site, put it first to prefer its packages.
@@ -41,6 +45,13 @@ spack -e ./quartical install
 
 The tools do not fit together in one environment: QuartiCal needs dask 2024 and MSUtils
 needs dask 2026, for example. `dosho spack build` makes the environments for you.
+
+Activate the environment before you use a tool, as some need the variables that this
+sets. WSClean does not start without them:
+
+```bash
+spack env activate ./quartical
+```
 
 Some features are optional. `spack info py-breizorro` shows them, and for example
 `py-breizorro+catalog+gui` turns them on.
@@ -57,6 +68,17 @@ their location in `~/.casarc`:
 measures.directory: /path/to/tables
 ```
 
+### GCC 15 and newer
+
+Spack's recipe for casacore does not build with these compilers. Add this to
+`packages.yaml` in your Spack configuration:
+
+```
+packages:
+  casacore:
+    require: cflags=-std=gnu17
+```
+
 ## What is different from the original packages
 
 - **QuartiCal** comes from a commit of its `v0.2.8-dev` branch. Releases 0.2.6 and
@@ -67,6 +89,9 @@ measures.directory: /path/to/tables
   needs MeqTrees. Nothing else here uses either.
 - **aimfast** comes without the source finders PyBDSF and Aegean, which have no recipes
   yet.
+- **WSClean** comes with EveryBeam and IDG. IDG uses only the CPU. The LOBES beams of
+  LOFAR are left out, as they are 12 GB. `wsclean ^everybeam+lwa` adds the beam of
+  OVRO-LWA.
 
 Each recipe says why it leaves something out.
 

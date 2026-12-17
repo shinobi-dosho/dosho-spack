@@ -53,7 +53,7 @@ def environment(tmp_path):
 
 
 def test_the_readme_lists_the_tools():
-    assert len(TOOLS) == 4
+    assert len(TOOLS) == 5
     assert {name for name, _ in TOOLS} < set(RECIPES)
 
 
