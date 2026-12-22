@@ -5,13 +5,12 @@ for tools in [dosho](https://github.com/shinobi-dosho/dosho), for systems where
 they cannot run in containers. The mistake it exists to make impossible: a tool
 that installs without an error, and then does not run.
 
-Organisation-wide conventions live in
-[`shinobi-dosho/.github`](https://github.com/shinobi-dosho/.github/blob/main/AGENTS.md) --
-this file states what is specific to `dosho-spack` and wins where the two disagree.
+Read the [organisation-wide agent conventions](https://github.com/shinobi-dosho/.github/blob/main/AGENTS.md)
+before starting work. It covers worktree isolation, cross-repository references,
+context management, verification and attribution. Explicit repository-specific
+rules here take precedence.
 
 ## Core rule
-
-Avoid unnecessary complexity like the plague.
 
 A recipe states what a tool needs to build and run. If a recipe needs more than
 that, such as a patch, a comment in it says why.
@@ -79,14 +78,7 @@ package, so these parts are left out on purpose:
   check the recipes.
 - The tests on three versions of Python: Spack chooses the Python of each tool.
 
-## Attribution
+## Upstream recipe verification
 
-Commits made with an assistant's help end with `Assisted-by: <LLM> <MODEL>`, e.g.
-`Assisted-by: Claude Opus 5`. It replaces any default `Co-authored-by:` trailer for
-the assistant. Pull request descriptions carry no trailer, badge or "Generated with"
-line. The organisation's `AGENTS.md` explains why.
-
-## Reviewing changes: check the tree, not just the diff
-
-A claim that something "doesn't exist" or "is unused" should be verified against the
-actual tree, and here also against the tree of Spack, whose recipes these ones use.
+Check relevant upstream Spack recipes using the organisation's remote-reference
+conventions, and verify the source version and dependencies against that baseline.

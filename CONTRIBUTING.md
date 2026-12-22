@@ -88,7 +88,7 @@ Write clear, descriptive commit messages explaining *why* a change is made. No
 formal convention (Conventional Commits, sign-off/DCO, or CLA) is required.
 
 Provenance for an assistant-assisted commit goes in a commit trailer and never
-in the PR description — see [*Attribution*](AGENTS.md#attribution).
+in the PR description — see [*Attribution*](https://github.com/shinobi-dosho/.github/blob/main/AGENTS.md#attribution-commit-trailers-yes-pr-trailers-no).
 
 ## Versioning and releases
 
